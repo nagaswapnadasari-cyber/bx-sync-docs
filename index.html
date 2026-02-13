@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync System Guide — For New Developers</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            overflow-y: auto;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar h2 {
+            color: #38bdf8;
+            padding: 0 20px 15px;
+            font-size: 1.1em;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 8px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.85em;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            color: #38bdf8;
+            background: #0f172a;
+            border-left-color: #38bdf8;
+        }
+
+        .sidebar .ng {
+            margin-top: 12px;
+        }
+
+        .sidebar .nt {
+            color: #64748b;
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 5px 20px;
+            font-weight: 700;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 40px;
+            max-width: 1100px;
+        }
+
+        section {
+            margin-bottom: 50px;
+            scroll-margin-top: 20px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            color: #f1f5f9;
+            font-size: 1.5em;
+            margin: 25px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #334155;
+        }
+
+        h3 {
+            color: #cbd5e1;
+            font-size: 1.15em;
+            margin: 18px 0 8px;
+        }
+
+        p,
+        li {
+            line-height: 1.7;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        ul,
+        ol {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        strong {
+            color: #f1f5f9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        th {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 8px 10px;
+            text-align: left;
+            font-size: 0.85em;
+        }
+
+        td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.85em;
+        }
+
+        code {
+            background: #1e293b;
+            color: #fbbf24;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.88em;
+        }
+
+        pre {
+            background: #1e293b;
+            padding: 14px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 10px 0;
+            border: 1px solid #334155;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #e2e8f0;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.88em;
+        }
+
+        .alert-info {
+            background: #0c4a6e;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .alert-warn {
+            background: #78350f;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-danger {
+            background: #7f1d1d;
+            border-left: 4px solid #ef4444;
+        }
+
+        .alert-green {
+            background: #14532d;
+            border-left: 4px solid #22c55e;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 12px 0;
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 3px;
+            font-size: 0.78em;
+            font-weight: 600;
+        }
+
+        .bg {
+            background: #14532d;
+            color: #4ade80;
+        }
+
+        .br {
+            background: #7f1d1d;
+            color: #f87171;
+        }
+
+        .by {
+            background: #78350f;
+            color: #fbbf24;
+        }
+
+        .bb {
+            background: #0c4a6e;
+            color: #38bdf8;
+        }
+
+        .mermaid {
+            background: #fff;
+            padding: 18px;
+            border-radius: 6px;
+            margin: 12px 0;
+            overflow: auto;
+        }
+
+        .analogy {
+            background: #1a1a2e;
+            border: 1px solid #4338ca;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .analogy::before {
+            content: "💡 Think of it this way:";
+            display: block;
+            color: #818cf8;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+
+        .step-box {
+            background: #1e293b;
+            border-left: 4px solid #38bdf8;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            padding: 7px 14px;
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin: 4px;
+        }
+
+        .btn:hover {
+            background: #0284c7;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #334155;
+            margin: 25px 0;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 1.05em;
+        }
+
+        .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: #38bdf8;
+            color: #0f172a;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.85em;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="sidebar">
+        <h2>📖 Sync System Guide</h2>
+        <div class="ng">
+            <div class="nt">Start Here</div>
+            <a href="#welcome">Welcome</a>
+            <a href="#what-you-know">What You Already Know</a>
+            <a href="#big-picture">The Big Picture</a>
+            <a href="#before-vs-now">Before vs Now (Important!)</a>
+        </div>
+        <div class="ng">
+            <div class="nt">Core Concepts</div>
+            <a href="#what-is-sync">What is Syncing?</a>
+            <a href="#three-projects">The 3 Projects</a>
+            <a href="#shared-tables">Shared Tables (Important!)</a>
+            <a href="#two-ways">Two Ways Sync Happens</a>
+        </div>
+        <div class="ng">
+            <div class="nt">Step by Step</div>
+            <a href="#step1">Step 1: User Saves Data</a>
+            <a href="#step2">Step 2: Immediate Sync</a>
+            <a href="#step3">Step 3: Future Tasks</a>
+            <a href="#step4">Step 4: Queue Processing</a>
+            <a href="#step5">Step 5: External Delivery</a>
+        </div>
+        <div class="ng">
+            <div class="nt">Key Differences</div>
+            <a href="#course-vs-event">Course vs Event Sync</a>
+            <a href="#org-types">Organization Types</a>
+            <a href="#triggers">Database Triggers</a>
+        </div>
+        <div class="ng">
+            <div class="nt">Flowcharts</div>
+            <a href="#chart-simple">Simple Overview</a>
+            <a href="#chart-triggers">Trigger Routing</a>
+            <a href="#chart-complete">Complete Flow</a>
+        </div>
+        <div class="ng">
+            <div class="nt">Reference</div>
+            <a href="#statuses">Program Statuses</a>
+            <a href="#key-files">Key Files</a>
+            <a href="#running">Running Locally</a>
+            <a href="#gotchas">Common Gotchas</a>
+        </div>
+    </nav>
+
+    <div class="main">
+
+        <!-- ==================== START HERE ==================== -->
+
+        <section id="welcome">
+            <h1>🔄 The Sync System — A Beginner's Guide</h1>
+            <p class="subtitle">You know how to create courses and events. Now let's understand what happens
+                <strong>after</strong> you hit save.
+            </p>
+
+            <div class="alert alert-green">
+                <strong>Who is this for?</strong> You already know how courses and events are created and edited in BX —
+                including accommodation and fee setup. This guide explains the next piece: how that data gets sent to
+                other systems automatically.
+            </div>
+        </section>
+
+        <section id="what-you-know">
+            <h2>✅ What You Already Know</h2>
+            <p>You're familiar with these parts of the system:</p>
+            <ul>
+                <li><strong>Creating a course</strong> — <code>POST /upsert-course</code> →
+                    <code>handlePostProgramData()</code>
+                </li>
+                <li><strong>Creating an event</strong> — <code>POST /upsert-event</code> →
+                    <code>handlePostEventData()</code>
+                </li>
+                <li><strong>Accommodation</strong> — stored in the <code>program_accommodation</code> table</li>
+                <li><strong>Fees</strong> — stored in the <code>program_fee</code> table</li>
+                <li><strong>Statuses</strong> — PENDING_REVIEW, ACTIVE, FULL, COMPLETED, etc.</li>
+            </ul>
+            <p>All of this data lives in the <strong>BX database</strong> (Supabase/PostgreSQL). But BX isn't the only
+                system that needs this data...</p>
+        </section>
+
+        <section id="big-picture">
+            <h2>🌍 The Big Picture — Why Do We Need Sync?</h2>
+
+            <div class="analogy">
+                Imagine BX is a <strong>warehouse</strong> where you stock products (courses/events). But customers
+                don't shop at the warehouse — they shop at two <strong>stores</strong>: a physical store (Harmony) and
+                an online store (Shopamine). Every time you add or change a product in the warehouse, someone needs to
+                update both stores. That "someone" is the <strong>Sync System</strong>.
+            </div>
+
+            <p>When you create or edit a course/event in BX, that data also needs to appear in:</p>
+
+            <div class="card">
+                <h3>🏪 Harmony Stage DB <span class="badge bb">MySQL Database</span></h3>
+                <p>The main external database where course/event details are stored for the Harmony system. Each country
+                    has its own database: <code>stagedb_uk</code>, <code>stagedb_de</code>, etc.</p>
+            </div>
+
+            <div class="card">
+                <h3>🛒 Shopamine <span class="badge bg">E-commerce</span></h3>
+                <p>The online store where courses are listed as products for purchase. <strong>Only courses</strong>
+                    sync here — not events.</p>
+            </div>
+
+            <div class="alert alert-info"><strong>Key point:</strong> The sync system's job is simple — keep BX,
+                Harmony, and Shopamine in sync automatically.</div>
+        </section>
+
+        <section id="before-vs-now">
+            <h2>⏰ Before vs Now — How Shopamine Sync Changed</h2>
+
+            <div class="alert alert-warn"><strong>Important context:</strong> The way data gets to Shopamine has changed
+                significantly. Understanding this helps you understand why the current system exists.</div>
+
+            <div class="card">
+                <h3>❌ OLD Approach — 15-Minute Scheduler <span class="badge br">Legacy</span></h3>
+                <p>Previously, Shopamine was <strong>NOT updated directly</strong> by BX. Instead:</p>
+                <ol>
+                    <li>BX synced data to <strong>Stage DB</strong> (Harmony MySQL) only</li>
+                    <li>A <strong>scheduled job ran every 15 minutes</strong> that would:</li>
+                    <ul>
+                        <li>Read all records from Stage DB</li>
+                        <li>Compare each record with Shopamine by ID</li>
+                        <li>If the ID <strong>doesn't exist</strong> in Shopamine → insert it</li>
+                        <li>If the data has <strong>changed</strong> → update it in Shopamine</li>
+                        <li>If the data is <strong>the same</strong> → skip it (do nothing)</li>
+                    </ul>
+                    <li>This meant Shopamine could be <strong>up to 15 minutes behind</strong></li>
+                </ol>
+                <div class="step-box">
+                    BX → Stage DB → ⏰ (wait up to 15 min) → Scheduler reads Stage DB → Compares with Shopamine → Updates
+                    only changed records
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>✅ NEW Approach — Direct API Calls <span class="badge bg">Current</span></h3>
+                <p>Now, BX syncs to <strong>both Stage DB and Shopamine at the same time</strong> via direct API calls:
+                </p>
+                <ol>
+                    <li>BX puts a message in the queue with <strong>both destinations</strong></li>
+                    <li>Queue processor delivers to <code>course-stagedb-sync</code> <strong>AND</strong>
+                        <code>course-shopamine-sync</code></li>
+                    <li>Both systems are updated <strong>immediately</strong> (within seconds, not minutes)</li>
+                </ol>
+                <div class="step-box">
+                    BX → Queue → Delivers simultaneously to:<br>
+                    &nbsp;&nbsp;├── course-stagedb-sync → Stage DB (Harmony) ✅<br>
+                    &nbsp;&nbsp;└── course-shopamine-sync → Shopamine ✅
+                </div>
+            </div>
+
+            <h3>Side-by-Side Comparison</h3>
+            <table>
+                <tr>
+                    <th>Feature</th>
+                    <th>❌ Old (15-min Scheduler)</th>
+                    <th>✅ New (Direct API)</th>
+                </tr>
+                <tr>
+                    <td>How Shopamine gets data</td>
+                    <td>Reads from Stage DB</td>
+                    <td>Direct API call from queue</td>
+                </tr>
+                <tr>
+                    <td>Delay</td>
+                    <td>Up to 15 minutes</td>
+                    <td>Seconds (near real-time)</td>
+                </tr>
+                <tr>
+                    <td>Duplicate handling</td>
+                    <td>Scheduler checks: same ID + same data = skip</td>
+                    <td>Always sends — bx-sync handles idempotency</td>
+                </tr>
+                <tr>
+                    <td>Changed data handling</td>
+                    <td>Scheduler compares and updates only if different</td>
+                    <td>Always sends the latest data</td>
+                </tr>
+                <tr>
+                    <td>Dependency</td>
+                    <td>Stage DB must be updated first</td>
+                    <td>Independent — both updated in parallel</td>
+                </tr>
+                <tr>
+                    <td>Failure handling</td>
+                    <td>Waits for next 15-min cycle</td>
+                    <td>Queue retries with backoff (up to 10 attempts)</td>
+                </tr>
+            </table>
+
+            <div class="analogy">
+                <strong>Old way:</strong> You update the warehouse inventory, then every 15 minutes a clerk walks to the
+                online store and updates any products that changed. If nothing changed, the clerk does nothing.<br><br>
+                <strong>New way:</strong> The moment you update inventory, a messenger runs to BOTH stores at the same
+                time. No waiting, no comparing — just immediate delivery.
+            </div>
+
+            <div class="alert alert-info"><strong>Why did we change?</strong> The 15-minute delay meant customers could
+                see outdated information (e.g., a course showing as available when it was actually full). Direct API
+                calls ensure near real-time consistency.</div>
+
+            <div class="alert alert-warn"><strong>Note:</strong> The 15-minute scheduler may still exist in some form
+                for backward compatibility or as a fallback, but the primary sync mechanism is now direct API calls
+                through the queue system.</div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- ==================== CORE CONCEPTS ==================== -->
+
+        <section id="what-is-sync">
+            <h2>🔄 What is Syncing?</h2>
+
+            <p>"Syncing" means: <strong>when data changes in BX, automatically send those changes to Harmony and
+                    Shopamine.</strong></p>
+
+            <p>This happens for these actions:</p>
+            <table>
+                <tr>
+                    <th>Action in BX</th>
+                    <th>What gets synced</th>
+                </tr>
+                <tr>
+                    <td>Create a course (status ACTIVE/FULL)</td>
+                    <td>New record created in Harmony + Shopamine</td>
+                </tr>
+                <tr>
+                    <td>Edit an active course</td>
+                    <td>Record updated in Harmony + Shopamine</td>
+                </tr>
+                <tr>
+                    <td>Cancel/Complete a course</td>
+                    <td>Record soft-deleted in Harmony + Shopamine</td>
+                </tr>
+                <tr>
+                    <td>Accommodation fills up</td>
+                    <td>Availability updated in Harmony + Shopamine</td>
+                </tr>
+                <tr>
+                    <td>Fee level fills up</td>
+                    <td>Availability updated in Harmony + Shopamine</td>
+                </tr>
+                <tr>
+                    <td>Create/Edit an event (ACTIVE/FULL)</td>
+                    <td>Record sent to Harmony only (not Shopamine)</td>
+                </tr>
+            </table>
+
+            <div class="alert alert-warn"><strong>Important:</strong> Not everything syncs! Only courses/events with
+                status <strong>ACTIVE</strong> or <strong>FULL</strong> get synced. A course in PENDING_REVIEW does NOT
+                sync.</div>
+        </section>
+
+        <section id="three-projects">
+            <h2>📦 The 3 Projects Involved</h2>
+
+            <p>The sync system spans across three codebases. Think of them as a relay race — each hands off to the next:
+            </p>
+
+            <div class="card">
+                <h3><span class="num">1</span> bx-be <span class="badge bb">You work here</span></h3>
+                <p><strong>What it does:</strong> This is the main backend you already know. It handles course/event
+                    creation <strong>AND</strong> decides when to trigger a sync.</p>
+                <p><strong>Key files you'll recognize:</strong> <code>NewCourseUtils.ts</code>,
+                    <code>upsert-event.ts</code>
+                </p>
+                <p><strong>New files to learn:</strong> <code>syncProgramQueue.ts</code>, <code>syncEvent.ts</code>,
+                    <code>queueProcessor.ts</code>
+                </p>
+            </div>
+
+            <div class="card">
+                <h3><span class="num">2</span> bx-sync <span class="badge bg">Receives sync data</span></h3>
+                <p><strong>What it does:</strong> Receives data from bx-be, transforms it, and writes it to Harmony DB
+                    and Shopamine.</p>
+                <p><strong>Key functions:</strong> <code>course-stagedb-sync</code>, <code>course-shopamine-sync</code>,
+                    <code>event-stagedb-sync</code>
+                </p>
+            </div>
+
+            <div class="card">
+                <h3><span class="num">3</span> queuey <span class="badge by">The messenger</span></h3>
+                <p><strong>What it does:</strong> A message queue that sits between bx-be and bx-sync. Instead of bx-be
+                    calling bx-sync directly, it puts a message in a queue, and queuey reliably delivers it.</p>
+                <p><strong>Why?</strong> If bx-sync is down or slow, messages wait in the queue and get retried
+                    automatically.</p>
+            </div>
+
+            <div class="analogy">
+                <strong>bx-be</strong> = you writing a letter (the sync data)<br>
+                <strong>queuey</strong> = the post office (holds the letter, retries if delivery fails)<br>
+                <strong>bx-sync</strong> = the recipient (processes the data, writes to Harmony/Shopamine)
+            </div>
+        </section>
+
+        <section id="shared-tables">
+            <h2>🗄️ Shared Tables — This Is Important!</h2>
+
+            <div class="alert alert-danger"><strong>Critical concept:</strong> Courses and events are NOT in separate
+                tables. They share the SAME tables!</div>
+
+            <table>
+                <tr>
+                    <th>Table</th>
+                    <th>What's in it</th>
+                    <th>How to tell course from event?</th>
+                </tr>
+                <tr>
+                    <td><code>program</code></td>
+                    <td>ALL courses AND events</td>
+                    <td><code>category</code> field = <code>'COURSE'</code> or <code>'EVENT'</code></td>
+                </tr>
+                <tr>
+                    <td><code>program_accommodation</code></td>
+                    <td>Accommodation for both</td>
+                    <td>Look up the parent <code>program.category</code></td>
+                </tr>
+                <tr>
+                    <td><code>program_fee</code></td>
+                    <td>Fees for both</td>
+                    <td>Look up the parent <code>program.category</code></td>
+                </tr>
+            </table>
+
+            <p><strong>Why does this matter for sync?</strong> Because when accommodation or fee data changes, the
+                system needs to figure out: <em>"Is this for a course or an event?"</em> — and it does that by checking
+                the <code>category</code> field on the parent <code>program</code> row.</p>
+
+            <div class="alert alert-danger">
+                <strong>Common mistake:</strong> There is NO <code>course</code> table or <code>event</code> table.
+                Don't look for them!<br>
+                ✅ Correct: <code>SELECT * FROM program WHERE id = 123 AND category = 'COURSE'</code>
+            </div>
+        </section>
+
+        <section id="two-ways">
+            <h2>🔀 Two Ways Sync Gets Triggered</h2>
+
+            <div class="card">
+                <h3>Way 1: From Your Code <span class="badge bb">Function-Based</span></h3>
+                <p>When <code>handlePostProgramData()</code> or <code>handlePostEventData()</code> runs (the functions
+                    you already know), they <strong>explicitly call</strong> the sync function at the end.</p>
+                <p>This is the path you'll encounter most — it happens during normal course/event creation and editing.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Way 2: From Database Triggers <span class="badge by">Automatic</span></h3>
+                <p>PostgreSQL <strong>triggers</strong> watch the <code>program</code>,
+                    <code>program_accommodation</code>, and <code>program_fee</code> tables. When data changes (even
+                    from direct SQL), triggers automatically start the sync.
+                </p>
+                <p><strong>Example:</strong> If an admin directly updates a course status in the database, the trigger
+                    catches it and syncs.</p>
+            </div>
+
+            <div class="alert alert-info">Both paths end up in the same place — data gets queued and delivered to
+                Harmony/Shopamine.</div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- ==================== STEP BY STEP ==================== -->
+
+        <section id="step1">
+            <h2><span class="num">1</span> Step 1: User Saves Course/Event Data</h2>
+
+            <p>This is the part you already know. A user fills out the form in the UI and submits:</p>
+
+            <div class="step-box">
+                <strong>Course:</strong> POST /upsert-course → <code>handlePostProgramData()</code> runs → validates
+                data → saves to <code>program</code> table (category = 'COURSE')<br><br>
+                <strong>Event:</strong> POST /upsert-event → <code>handlePostEventData()</code> runs → validates data →
+                saves to <code>program</code> table (category = 'EVENT')
+            </div>
+
+            <p>After saving, the function does <strong>two things</strong> — and this is where the new stuff begins:</p>
+            <ol>
+                <li><strong>Immediate sync</strong> — if the status is ACTIVE or FULL, sync right now</li>
+                <li><strong>Schedule future tasks</strong> — set up tasks to run later (e.g., at end date)</li>
+            </ol>
+            <p>These are <strong>independent sibling calls</strong> — both always happen, regardless of the status.</p>
+        </section>
+
+        <section id="step2">
+            <h2><span class="num">2</span> Step 2: Immediate Sync (If Status is ACTIVE/FULL)</h2>
+
+            <p>If the course/event status is <strong>ACTIVE</strong> or <strong>FULL</strong>, the system syncs
+                immediately:</p>
+
+            <h3>For Courses:</h3>
+            <div class="step-box">
+                <code>handlePostProgramData()</code><br>
+                → calls <code>handleSyncProgramWrapperFunction()</code> — checks if status is ACTIVE/FULL<br>
+                → calls <code>handleSyncProgramEdgeFunction()</code> — makes HTTP POST to
+                <code>/sync-program/{id}</code><br>
+                → <code>handleSyncProgram()</code> runs (in <code>syncProgramQueue.ts</code>) — this is the sync handler
+            </div>
+
+            <h3>For Events:</h3>
+            <div class="step-box">
+                <code>handlePostEventData()</code><br>
+                → calls <code>handleEventSyncEdgeFunction()</code> — makes HTTP POST to
+                <code>/sync-event/{id}</code><br>
+                → <code>handleEventSyncProgram()</code> runs (in <code>syncEvent.ts</code>) — this is the sync handler
+            </div>
+
+            <div class="alert alert-info"><strong>If status is NOT ACTIVE/FULL</strong> (e.g., PENDING_REVIEW), no
+                immediate sync happens. The data stays only in BX until the status changes.</div>
+        </section>
+
+        <section id="step3">
+            <h2><span class="num">3</span> Step 3: Schedule Future Tasks</h2>
+
+            <p>Regardless of the current status, the parent function always schedules these future tasks:</p>
+
+            <table>
+                <tr>
+                    <th>Task</th>
+                    <th>Function</th>
+                    <th>What it does</th>
+                    <th>When it runs</th>
+                </tr>
+                <tr>
+                    <td><strong>Status Change</strong></td>
+                    <td><code>handleProgramStatusQueue</code></td>
+                    <td>Changes status from ACTIVE/FULL → COMPLETED when the program ends</td>
+                    <td>At program end date</td>
+                </tr>
+                <tr>
+                    <td><strong>Registration Closure</strong></td>
+                    <td><code>handleProgramRegistrationEndDateQueue</code></td>
+                    <td>Triggers a sync to close registration in external systems</td>
+                    <td>At registration end date</td>
+                </tr>
+                <tr>
+                    <td><strong>CX Page Down</strong></td>
+                    <td><code>handleCourseCxDownQueue</code> (courses)<br><code>handleProgramCxDownQueue</code> (events)
+                    </td>
+                    <td>Pulls down the details page from the CX website</td>
+                    <td>End of first day (23:59:59) — <strong>only for multi-day programs</strong></td>
+                </tr>
+            </table>
+
+            <div class="analogy">
+                Think of these like <strong>scheduled reminders</strong>. When you create a course ending on March 15,
+                the system sets a reminder: "On March 15, change status to COMPLETED and sync that change." It doesn't
+                wait — it schedules it now so it happens automatically later.
+            </div>
+
+            <p><strong>How status change leads to sync:</strong> When the status-change task fires, it updates the
+                <code>program</code> table (e.g., ACTIVE → COMPLETED). This update triggers a <strong>database
+                    trigger</strong>, which then starts the sync process.
+            </p>
+        </section>
+
+        <section id="step4">
+            <h2><span class="num">4</span> Step 4: Queue Processing (The Handoff)</h2>
+
+            <p>The sync handler doesn't send data directly to Harmony/Shopamine. Instead, it <strong>puts a message in a
+                    queue</strong>:</p>
+
+            <h3>For Courses (<code>handleSyncProgram</code>):</h3>
+            <ol>
+                <li>Fetches the organization info: <code>fetchProgramOrgID()</code> →
+                    <code>fetchCategoryByOrgID()</code>
+                </li>
+                <li>If <strong>CENTRAL</strong> org (e.g., EU): creates one message per country (UK, DE, FR...) + one
+                    for main</li>
+                <li>If <strong>NATIONAL</strong> org (e.g., UK): creates one message</li>
+                <li>Calls <code>processQueueRequests()</code> → sends messages to the <code>program_sync</code> queue
+                    (PGMQ)</li>
+            </ol>
+
+            <h3>For Events (<code>handleEventSyncProgram</code>):</h3>
+            <ol>
+                <li><strong>No org type check</strong> — simpler than courses</li>
+                <li>Calls <code>enqueueEventData()</code> → sends one message to the <code>program_sync</code> queue
+                </li>
+            </ol>
+
+            <p>Each message contains:</p>
+            <ul>
+                <li><strong>Where to deliver</strong> — the destination URLs (e.g., <code>course-stagedb-sync</code>,
+                    <code>course-shopamine-sync</code>)
+                </li>
+                <li><strong>What data</strong> — program ID, operation (Insert/Update/Delete), tenant code</li>
+            </ul>
+
+            <div class="analogy">
+                You're not hand-delivering the letter. You're dropping it at the post office (<code>program_sync</code>
+                queue). The postal worker (<code>createQueueProcessor</code>) will pick it up and deliver it to each
+                address (destination).
+            </div>
+        </section>
+
+        <section id="step5">
+            <h2><span class="num">5</span> Step 5: Delivery to External Systems</h2>
+
+            <p>The queue processor (<code>createQueueProcessor</code> in queuey) picks up messages and delivers them:
+            </p>
+
+            <h3>For each message, it:</h3>
+            <ol>
+                <li>Reads the destination URLs from the message</li>
+                <li>Makes an <strong>HTTP POST</strong> to each destination (these are bx-sync edge functions)</li>
+                <li>If the call succeeds → marks that destination as <span class="badge bg">DELIVERED</span></li>
+                <li>If the call fails → marks as <span class="badge br">UNDELIVERED</span> and retries later</li>
+                <li>When ALL destinations succeed → archives the message</li>
+                <li>After 10 failed attempts → archives as <span class="badge br">FAILED</span> (stops retrying)</li>
+            </ol>
+
+            <h3>Where does data actually go?</h3>
+            <table>
+                <tr>
+                    <th>Destination Function</th>
+                    <th>What it does</th>
+                    <th>For</th>
+                </tr>
+                <tr>
+                    <td><code>course-stagedb-sync</code></td>
+                    <td>Writes course data to Harmony Stage DB (MySQL)</td>
+                    <td>Courses only</td>
+                </tr>
+                <tr>
+                    <td><code>course-shopamine-sync</code></td>
+                    <td>Creates/updates product in Shopamine <strong>directly via API</strong> (replaces the old 15-min
+                        scheduler)</td>
+                    <td>Courses only</td>
+                </tr>
+                <tr>
+                    <td><code>event-stagedb-sync</code></td>
+                    <td>Writes event data to Harmony Stage DB</td>
+                    <td>Events only</td>
+                </tr>
+            </table>
+
+            <div class="alert alert-warn"><strong>Notice:</strong> Events only sync to Stage DB — not to Shopamine.
+                Events are not sold as products.</div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- ==================== KEY DIFFERENCES ==================== -->
+
+        <section id="course-vs-event">
+            <h2>📊 Course vs Event — Key Sync Differences</h2>
+
+            <p>This is one of the most important things to understand:</p>
+
+            <table>
+                <tr>
+                    <th>Feature</th>
+                    <th>Courses</th>
+                    <th>Events</th>
+                </tr>
+                <tr>
+                    <td>Sync handler</td>
+                    <td><code>handleSyncProgram</code></td>
+                    <td><code>handleEventSyncProgram</code></td>
+                </tr>
+                <tr>
+                    <td>Checks org type?</td>
+                    <td><span class="badge bg">✅ Yes</span> (CENTRAL vs NATIONAL)</td>
+                    <td><span class="badge br">❌ No</span></td>
+                </tr>
+                <tr>
+                    <td>Multi-tenant?</td>
+                    <td><span class="badge bg">✅ Yes</span> (one request per country)</td>
+                    <td><span class="badge br">❌ No</span> (single request)</td>
+                </tr>
+                <tr>
+                    <td>Announcement tenants?</td>
+                    <td><span class="badge bg">✅ Supported</span></td>
+                    <td><span class="badge br">❌ Not supported</span></td>
+                </tr>
+                <tr>
+                    <td>DB queries in handler</td>
+                    <td>2 (org ID + org category)</td>
+                    <td>0 (uses header only)</td>
+                </tr>
+                <tr>
+                    <td>Destinations</td>
+                    <td>Harmony + Shopamine (2)</td>
+                    <td>Harmony only (1)</td>
+                </tr>
+                <tr>
+                    <td>Enqueue method</td>
+                    <td><code>processQueueRequests()</code></td>
+                    <td><code>enqueueEventData()</code></td>
+                </tr>
+            </table>
+
+            <div class="analogy">
+                <strong>Course sync</strong> is like sending a package to multiple stores in different countries — you
+                need to figure out which countries first.<br>
+                <strong>Event sync</strong> is like sending to one local store — just use the address on the label.
+            </div>
+        </section>
+
+        <section id="org-types">
+            <h2>🏢 Organization Types (Courses Only)</h2>
+
+            <p>This only matters for <strong>courses</strong>. The sync handler checks what type of organization created
+                the course:</p>
+
+            <div class="card">
+                <h3>CENTRAL <span class="badge bb">e.g., EU, International</span></h3>
+                <p>A CENTRAL org can "announce" courses to <strong>multiple countries</strong>. So if EU creates a
+                    course and announces it to UK, DE, and FR:</p>
+                <ul>
+                    <li>1 sync request → <code>stagedb_uk</code></li>
+                    <li>1 sync request → <code>stagedb_de</code></li>
+                    <li>1 sync request → <code>stagedb_fr</code></li>
+                    <li>1 sync request → <code>stagedb_eu</code> (main country)</li>
+                    <li><strong>Total: 4 requests</strong></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>NATIONAL <span class="badge bg">e.g., UK, CA, US</span></h3>
+                <p>A NATIONAL org only syncs to its own country:</p>
+                <ul>
+                    <li>1 sync request → <code>stagedb_uk</code></li>
+                    <li><strong>Total: 1 request</strong></li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="triggers">
+            <h2>⚡ Database Triggers (Automatic Sync)</h2>
+
+            <p>Besides the function-based sync (Way 1), there are <strong>PostgreSQL triggers</strong> that
+                automatically detect changes:</p>
+
+            <table>
+                <tr>
+                    <th>Trigger</th>
+                    <th>Watches</th>
+                    <th>When it fires</th>
+                    <th>What it calls</th>
+                </tr>
+                <tr>
+                    <td><code>course_after_update_trigger</code></td>
+                    <td><code>program</code> table</td>
+                    <td>Update + category = COURSE</td>
+                    <td><code>sync_program()</code></td>
+                </tr>
+                <tr>
+                    <td><code>event_after_update_trigger</code></td>
+                    <td><code>program</code> table</td>
+                    <td>Update + category = EVENT</td>
+                    <td><code>sync_event()</code></td>
+                </tr>
+                <tr>
+                    <td><code>..._accommodation_..._trigger</code></td>
+                    <td><code>program_accommodation</code></td>
+                    <td>Capacity changes</td>
+                    <td>Queries category, then calls the right one</td>
+                </tr>
+                <tr>
+                    <td><code>..._fee_..._trigger</code></td>
+                    <td><code>program_fee</code></td>
+                    <td>Fee capacity changes</td>
+                    <td>Queries category, then calls the right one</td>
+                </tr>
+            </table>
+
+            <h3>How triggers decide which sync to call:</h3>
+            <ul>
+                <li><strong>On <code>program</code> table:</strong> The trigger itself has a
+                    <code>WHEN (category = 'COURSE')</code> or <code>WHEN (category = 'EVENT')</code> filter — only the
+                    right trigger fires.
+                </li>
+                <li><strong>On <code>program_accommodation</code> / <code>program_fee</code>:</strong> These tables
+                    don't have a <code>category</code> column, so the trigger <strong>queries the parent
+                        <code>program</code> row</strong> to find out.</li>
+            </ul>
+
+            <div class="alert alert-info"><strong>Loop prevention:</strong> All triggers check
+                <code>is_harmony_record</code>. If <code>true</code>, the trigger skips — because the data came FROM
+                Harmony, not from BX. Without this, syncing would loop forever.
+            </div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- ==================== FLOWCHARTS ==================== -->
+
+        <section id="chart-simple">
+            <h2>📊 Flowchart: Simple Overview</h2>
+            <p>This shows the complete journey from user action to external systems:</p>
+            <button class="btn" onclick="downloadSVG('fc1','simple-overview')">⬇️ Download SVG</button>
+            <div class="mermaid" id="fc1">
+                flowchart TD
+                A["👤 User creates/edits<br />course or event in UI"] --> B["bx-be saves to<br />program table"]
+                B --> C{Status ACTIVE/FULL?}
+                C -->|Yes| D["Sync handler runs"]
+                C -->|No| E["No sync now<br />(data stays in BX only)"]
+                B --> F["Schedule future tasks<br />(always happens)"]
+                D --> G["Message put in queue<br />(program_sync)"]
+                G --> H["Queue processor<br />picks up message"]
+                H --> I{Course or Event?}
+                I -->|Course| J["Delivers to bx-sync:<br />1. course-stagedb-sync<br />2. course-shopamine-sync"]
+                I -->|Event| K["Delivers to bx-sync:<br />1. event-stagedb-sync"]
+                J --> L["✅ Harmony DB updated"]
+                J --> M["✅ Shopamine updated"]
+                K --> N["✅ Harmony DB updated"]
+                style A fill:#e8f5e9,color:#000
+                style D fill:#c8e6c9,color:#000
+                style G fill:#fff9c4,color:#000
+                style H fill:#fff9c4,color:#000
+                style L fill:#e1bee7,color:#000
+                style M fill:#e1bee7,color:#000
+                style N fill:#e1bee7,color:#000
+                style F fill:#ffe0b2,color:#000
+            </div>
+            <div class="alert alert-info"><strong>Colors:</strong> 🟢 Green = bx-be | 🟡 Yellow = Queue (queuey) | 🟣
+                Purple = External Systems | 🟠 Orange = Scheduled Tasks</div>
+        </section>
+
+        <section id="chart-triggers">
+            <h2>📊 Flowchart: How Triggers Route by Category</h2>
+            <button class="btn" onclick="downloadSVG('fc2','trigger-routing')">⬇️ Download SVG</button>
+            <div class="mermaid" id="fc2">
+                flowchart TD
+                A[Data changes in DB] --> B{Which table?}
+                B -->|program| C{category in trigger}
+                C -->|COURSE| D[course_after_update_trigger]
+                C -->|EVENT| E[event_after_update_trigger]
+
+                B -->|program_accommodation<br />or program_fee| F["Trigger fires for ALL"]
+                F --> G["Query: SELECT category<br />FROM program WHERE id = ?"]
+                G --> H{category?}
+                H -->|COURSE| D2["→ sync_program()"]
+                H -->|EVENT| E2["→ sync_event()"]
+
+                D --> D1{is_harmony_record?}
+                D1 -->|true| SK[Skip — prevent loop]
+                D1 -->|false| D2
+
+                E --> E1{is_harmony_record?}
+                E1 -->|true| SK2[Skip — prevent loop]
+                E1 -->|false| E2
+
+                D2 --> X[POST /sync-program/id]
+                E2 --> Y[POST /sync-event/id]
+                X --> Q["→ Queue → bx-sync → Harmony + Shopamine"]
+                Y --> Q2["→ Queue → bx-sync → Harmony"]
+
+                style F fill:#ffe0b2,color:#000
+                style G fill:#fff9c4,color:#000
+                style D2 fill:#c8e6c9,color:#000
+                style E2 fill:#c8e6c9,color:#000
+            </div>
+        </section>
+
+        <section id="chart-complete">
+            <h2>📊 Flowchart: Complete Function-Based Sync Flow</h2>
+            <p>This shows everything that happens inside <code>handlePostProgramData</code> /
+                <code>handlePostEventData</code> after saving:
+            </p>
+            <button class="btn" onclick="downloadSVG('fc3','complete-flow')">⬇️ Download SVG</button>
+            <div class="mermaid" id="fc3">
+                flowchart TD
+                A["User saves course/event"] --> B{Type?}
+                B -->|Course| C[handlePostProgramData]
+                B -->|Event| D[handlePostEventData]
+                C --> G["Save to DB — category='COURSE'"]
+                D --> H["Save to DB — category='EVENT'"]
+
+                G --> S1C["Step 1: Check status"]
+                H --> S1E["Step 1: Check status"]
+                S1C --> M{ACTIVE/FULL?}
+                S1E --> N{ACTIVE/FULL?}
+                M -->|Yes| O["handleSyncProgramEdgeFunction<br />→ POST /sync-program/id"]
+                M -->|No| P[No immediate sync]
+                N -->|Yes| R["handleEventSyncEdgeFunction<br />→ POST /sync-event/id"]
+                N -->|No| S[No immediate sync]
+
+                O --> FO["fetchProgramOrgID +<br />fetchCategoryByOrgID"]
+                FO --> OT{CENTRAL or NATIONAL?}
+                OT -->|CENTRAL| CR["Build request per tenant +<br />1 main country"]
+                OT -->|NATIONAL| NR["Build single request"]
+                CR --> PQR["processQueueRequests()"]
+                NR --> PQR
+
+                R --> EQE["enqueueEventData()"]
+
+                PQR --> ENQ["→ program_sync queue"]
+                EQE --> ENQ
+                ENQ --> PR["Queue processor delivers"]
+                PR --> DS["bx-sync functions write to<br />Harmony DB + Shopamine"]
+
+                G --> S2["Step 2: handleProgramStatusQueue<br />(status → COMPLETED at end date)"]
+                H --> S2E["Step 2: handleProgramStatusQueue"]
+                G --> S3["Step 3: handleProgramRegistrationEndDateQueue<br />(sync at reg end date)"]
+                H --> S3E["Step 3: handleProgramRegistrationEndDateQueue"]
+                G --> S4["Step 4: handleCourseCxDownQueue<br />(multi-day only)"]
+                H --> S4E["Step 4: handleProgramCxDownQueue<br />(multi-day one-time only)"]
+
+                style G fill:#e1f5fe,color:#000
+                style H fill:#e1f5fe,color:#000
+                style O fill:#c8e6c9,color:#000
+                style R fill:#c8e6c9,color:#000
+                style ENQ fill:#fff9c4,color:#000
+                style PR fill:#fff9c4,color:#000
+                style DS fill:#e1bee7,color:#000
+                style S2 fill:#ffe0b2,color:#000
+                style S2E fill:#ffe0b2,color:#000
+                style S3 fill:#ffe0b2,color:#000
+                style S3E fill:#ffe0b2,color:#000
+                style S4 fill:#ffe0b2,color:#000
+                style S4E fill:#ffe0b2,color:#000
+                style FO fill:#e3f2fd,color:#000
+            </div>
+            <div class="alert alert-info"><strong>Key insight:</strong> Steps 1-4 are all <strong>siblings</strong> —
+                they all happen independently after the save. The future tasks (Steps 2-4) don't depend on Step 1's
+                status check.</div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- ==================== REFERENCE ==================== -->
+
+        <section id="statuses">
+            <h2>📋 Program Statuses &amp; Sync Behavior</h2>
+            <table>
+                <tr>
+                    <th>Status</th>
+                    <th>What happens</th>
+                    <th>Syncs?</th>
+                </tr>
+                <tr>
+                    <td><code>PENDING_REVIEW</code></td>
+                    <td>Waiting for approval</td>
+                    <td><span class="badge br">❌ No</span></td>
+                </tr>
+                <tr>
+                    <td><code>ACTIVE</code></td>
+                    <td>Live, accepting registrations</td>
+                    <td><span class="badge bg">✅ Yes</span></td>
+                </tr>
+                <tr>
+                    <td><code>FULL</code></td>
+                    <td>All spots taken</td>
+                    <td><span class="badge bg">✅ Yes</span></td>
+                </tr>
+                <tr>
+                    <td><code>COMPLETED</code></td>
+                    <td>Program ended naturally</td>
+                    <td><span class="badge by">⚠️ Soft delete sent</span></td>
+                </tr>
+                <tr>
+                    <td><code>CANCELED</code></td>
+                    <td>Manually canceled</td>
+                    <td><span class="badge by">⚠️ Soft delete sent</span></td>
+                </tr>
+                <tr>
+                    <td><code>CLOSED</code></td>
+                    <td>Accounting finalized</td>
+                    <td><span class="badge by">⚠️ Delete sent</span></td>
+                </tr>
+                <tr>
+                    <td><code>DECLINED</code></td>
+                    <td>Rejected by approver</td>
+                    <td><span class="badge br">❌ No</span></td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="key-files">
+            <h2>📁 Key Files You'll Need</h2>
+            <table>
+                <tr>
+                    <th>File</th>
+                    <th>Where</th>
+                    <th>What to know</th>
+                </tr>
+                <tr>
+                    <td><code>NewCourseUtils.ts</code></td>
+                    <td>bx-be/upsert-course/</td>
+                    <td>You know this! Contains <code>handlePostProgramData</code>,
+                        <code>handleSyncProgramWrapperFunction</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>upsert-event.ts</code></td>
+                    <td>bx-be/upsert-event/</td>
+                    <td>You know this! Contains <code>handlePostEventData</code></td>
+                </tr>
+                <tr>
+                    <td><code>syncProgramQueue.ts</code></td>
+                    <td>bx-be/_shared/</td>
+                    <td><strong>NEW:</strong> <code>handleSyncProgram</code> — builds queue requests for courses</td>
+                </tr>
+                <tr>
+                    <td><code>syncEvent.ts</code></td>
+                    <td>bx-be/_shared/</td>
+                    <td><strong>NEW:</strong> <code>handleEventSyncProgram</code> — builds queue request for events</td>
+                </tr>
+                <tr>
+                    <td><code>queueProcessor.ts</code></td>
+                    <td>bx-be/_shared/</td>
+                    <td><strong>NEW:</strong> <code>processQueueRequests</code> — sends messages to queue in batches
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>createQueueProcessor.ts</code></td>
+                    <td>queuey/src/utils/</td>
+                    <td><strong>NEW:</strong> Polls queue, delivers to bx-sync destinations</td>
+                </tr>
+                <tr>
+                    <td><code>course-stagedb-sync</code></td>
+                    <td>bx-sync/</td>
+                    <td><strong>NEW:</strong> Writes course data to Harmony MySQL</td>
+                </tr>
+                <tr>
+                    <td><code>course-shopamine-sync</code></td>
+                    <td>bx-sync/</td>
+                    <td><strong>NEW:</strong> Creates/updates Shopamine products</td>
+                </tr>
+                <tr>
+                    <td><code>event-stagedb-sync</code></td>
+                    <td>bx-sync/</td>
+                    <td><strong>NEW:</strong> Writes event data to Harmony MySQL</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="running">
+            <h2>🛠️ Running Locally</h2>
+            <p>You need <strong>3 terminals</strong> to run the full sync system:</p>
+            <pre><code># Terminal 1: BX Backend (you already do this)
+cd bx-be/supabase/functions && deno task start-dev
+
+# Terminal 2: BX Sync (receives sync data)
+cd bx-sync/supabase/functions && deno task start-dev
+
+# Terminal 3: Queue Server
+cd queuey && npm run dev:server
+
+# Terminal 4: Queue Processor (processes program_sync messages)
+cd queuey && npm run dev:processor program_sync</code></pre>
+        </section>
+
+        <section id="gotchas">
+            <h2>⚠️ Common Gotchas for New Developers</h2>
+
+            <div class="card">
+                <h3>1. "Where's the course table?"</h3>
+                <p>There isn't one. Courses and events both live in <code>program</code>. Filter by
+                    <code>category</code>.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>2. "My course saved but didn't appear in Harmony"</h3>
+                <p>Check the status. Only <strong>ACTIVE</strong> and <strong>FULL</strong> statuses trigger sync.
+                    PENDING_REVIEW doesn't.</p>
+            </div>
+
+            <div class="card">
+                <h3>3. "I updated accommodation but nothing synced"</h3>
+                <p>The trigger only fires when <strong>availability actually changes</strong> (e.g., going from "spots
+                    available" to "full" or vice versa). Just editing a number doesn't trigger sync.</p>
+            </div>
+
+            <div class="card">
+                <h3>4. "GB vs UK confusion"</h3>
+                <p>Great Britain's country code <code>GB</code> is automatically normalized to <code>UK</code> for
+                    Harmony compatibility. You'll see this in <code>syncProgramQueue.ts</code> and
+                    <code>syncEvent.ts</code>.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>5. "Why does is_harmony_record exist?"</h3>
+                <p>Harmony can sync data <strong>back</strong> to BX. Without this flag, that update would trigger BX to
+                    sync back to Harmony, creating an infinite loop. When <code>is_harmony_record = true</code>,
+                    triggers skip the sync.</p>
+            </div>
+
+            <div class="card">
+                <h3>6. "Events don't sync to Shopamine?"</h3>
+                <p>Correct. Events only sync to Harmony Stage DB. This is by design — events aren't sold as products.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' } });
+        function downloadSVG(id, name) {
+            const svg = document.querySelector(`#${id} svg`);
+            if (!svg) { alert('Not loaded yet.'); return; }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+            a.download = `${name}.svg`;
+            document.body.appendChild(a); a.click(); a.remove();
+        }
+        const links = document.querySelectorAll('.sidebar a');
+        const obs = new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting) {
+                links.forEach(l => l.classList.remove('active'));
+                const a = document.querySelector(`.sidebar a[href="#${e.target.id}"]`); if (a) a.classList.add('active');
+            }
+        }), { threshold: 0.3 });
+        document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+    </script>
+</body>
+
+</html>
